@@ -86,7 +86,13 @@ export function normalizeUrl(input: string): URL {
 export function resolveManifestCandidates(input: string): string[] {
   const url = normalizeUrl(input);
   if (url.pathname.toLowerCase().endsWith(".json")) return [url.href];
-  return PATHS.map((p) => ${url.origin}${p});
+  const base = url.pathname.replace(/\/+$/, "");
+  const list = new Set<string>();
+  for (const p of PATHS) {
+    if (base) list.add(${url.origin}${base}${p});
+    list.add(${url.origin}${p});
+  }
+  return Array.from(list);
 }
 
 export function resolveManifestUrl(input: string): string {
@@ -287,7 +293,7 @@ export async function runAudit(input: string, options: AuditOptions = {}): Promi
 
   let loaded = await loadOne(candidates[0], appOrigin, f);
   for (const url of candidates.slice(1)) {
-    if (parseJsonObj(loaded.text, loaded.status) || loaded.status === null) break;
+    if (parseJsonObj(loaded.text, loaded.status)) break;
     const next = await loadOne(url, appOrigin, f);
     if (parseJsonObj(next.text, next.status)) {
       loaded = next;
