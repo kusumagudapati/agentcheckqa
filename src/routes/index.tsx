@@ -231,19 +231,25 @@ function Index() {
                   onClick={() => void audit(item.url)}
                   className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground transition-colors hover:border-primary/40 hover:text-card-foreground disabled:opacity-50"
                 >
-                  {item.url.replace(/^https?:///, "")}
-<span className={item.overall === "pass" ? "font-semibold text-success" : "font-semibold text-destructive"}>
-{item.score}%
+                  <span className="max-w-[180px] truncate">{item.url.replace(/^https?:\/\//, "")}</span>
+                  <span className={item.overall === "pass" ? "font-semibold text-success" : "font-semibold text-destructive"}>
+                    {item.score}%
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
 
+          {error && (
+            <p role="alert" className="mt-5 inline-flex items-center gap-2 text-sm text-warning">
+              <AlertTriangle className="size-4" aria-hidden />
+              {error}
+            </p>
+          )}
+        </section>
 
-))}
-
-)}
-{error && (
-{error}
-)}
-{result && }
-
-
-);
+        <div aria-live="polite">{result && <AuditResults result={result} />}</div>
+      </main>
+    </div>
+  );
 }
