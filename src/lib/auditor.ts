@@ -74,13 +74,14 @@ const STATUS_TEXT: Record<number, string> = {
 
 function statusLabel(s: number, t: string): string {
   const label = t || STATUS_TEXT[s] || "";
-  return label ? ${s} ${label} : String(s);
+  return label ? s + " " + label : String(s);
 }
 
 export function normalizeUrl(input: string): URL {
   const trimmed = input.trim();
   if (!trimmed) throw new Error("Enter a website URL to audit.");
-  return new URL(/^https?:\/\//i.test(trimmed) ? trimmed : https://${trimmed});
+  const full = /^https?:\/\//i.test(trimmed) ? trimmed : "https://" + trimmed;
+  return new URL(full);
 }
 
 export function resolveManifestCandidates(input: string): string[] {
@@ -89,8 +90,8 @@ export function resolveManifestCandidates(input: string): string[] {
   const base = url.pathname.replace(/\/+$/, "");
   const list = new Set<string>();
   for (const p of PATHS) {
-    if (base) list.add(${url.origin}${base}${p});
-    list.add(${url.origin}${p});
+    if (base) list.add(url.origin + base + p);
+    list.add(url.origin + p);
   }
   return Array.from(list);
 }
@@ -135,10 +136,10 @@ function capFrom(name: string, v: unknown): Capability {
 }
 
 export function normalizeCapabilities(raw: unknown): Capability[] {
-  if (typeof raw === "string") return raw.trim() ? [capFrom("", raw)] : [];
+  if (typeof raw === "string") return raw.trim() ? [capFrom("", raw)] : new Array<Capability>();
   if (Array.isArray(raw)) return raw.map((x) => capFrom("", x));
   if (isRecord(raw)) return Object.entries(raw).map(([k, v]) => capFrom(k, v));
-  return [];
+  return new Array<Capability>();
 }
 
 export function scoreCapability(c: Capability): number {
@@ -194,9 +195,8 @@ async function loadOne(manifestUrl: string, appOrigin: string, f: typeof fetch):
     err = e;
   }
   if (new URL(manifestUrl).origin !== appOrigin) {
-    const proxyBase = PROXY;
     try {
-      return await read(await fetchTimeout(f, proxyBase + encodeURIComponent(manifestUrl)), true);
+      return await read(await fetchTimeout(f, PROXY + encodeURIComponent(manifestUrl)), true);
     } catch (e) {
       err = e;
     }
@@ -208,7 +208,7 @@ async function loadOne(manifestUrl: string, appOrigin: string, f: typeof fetch):
     text: null,
     viaProxy: false,
     latencyMs: ms(),
-    error: err instanceof Error && err.name === "AbortError" ? timed out after ${TIMEOUT_MS / 1000}s : "network or CORS error",
+    error: err instanceof Error && err.name === "AbortError" ? "timed out after " + TIMEOUT_MS / 1000 + "s" : "network or CORS error",
   };
 }
 
@@ -230,23 +230,23 @@ async function checkHandshake(m: Manifest, manifestUrl: string, appOrigin: strin
   try {
     resolved = new URL(ep, manifestUrl);
   } catch {
-    return { ...base, status: "fail", message: Invalid endpoint "${ep}". };
+    return { ...base, status: "fail", message: 'Invalid endpoint "' + ep + '".' };
   }
   if ((!/^[a-z][a-z0-9+.-]*:/i.test(ep) && !ep.startsWith("//")) || resolved.origin === appOrigin) {
-    return { ...base, status: "pass", message: Simulated handshake: POST ${resolved.pathname} -> 200 OK (local endpoint). };
+    return { ...base, status: "pass", message: "Simulated handshake: POST " + resolved.pathname + " -> 200 OK (local endpoint)." };
   }
   const body = JSON.stringify({ type: "ping", protocol: "open-agentic-web", source: "AgentCheck QA" });
   try {
     const r = await fetchTimeout(f, resolved.href, { method: "POST", headers: { "Content-Type": "application/json" }, body });
     return r.status < 500
-      ? { ...base, status: "pass", message: POST ping to ${resolved.href} answered ${statusLabel(r.status, r.statusText)}. }
-      : { ...base, status: "fail", message: POST ping failed with ${statusLabel(r.status, r.statusText)}. };
+      ? { ...base, status: "pass", message: "POST ping to " + resolved.href + " answered " + statusLabel(r.status, r.statusText) + "." }
+      : { ...base, status: "fail", message: "POST ping failed with " + statusLabel(r.status, r.statusText) + "." };
   } catch {
     try {
       await fetchTimeout(f, resolved.href, { method: "POST", mode: "no-cors", body });
-      return { ...base, status: "pass", message: ${resolved.href} answered POST ping (opaque CORS reply). };
+      return { ...base, status: "pass", message: resolved.href + " answered POST ping (opaque CORS reply)." };
     } catch {
-      return { ...base, status: "fail", message: POST ping to ${resolved.href} got no response. };
+      return { ...base, status: "fail", message: "POST ping to " + resolved.href + " got no response." };
     }
   }
 }
@@ -258,13 +258,13 @@ export function generateTestSuite(m: Manifest | null, manifestPath = "/.well-kno
   const ep = typeof m?.["endpoint"] === "string" && m["endpoint"].trim() ? m["endpoint"] : "/api/agent";
   const sample =
     p && p.inputKeys.length
-      ? Object.fromEntries(p.inputKeys.map((k) => [k, /url/i.test(k) ? "https://example.com" : sample_${k}]))
+      ? Object.fromEntries(p.inputKeys.map((k) => [k, /url/i.test(k) ? "https://example.com" : "sample_" + k]))
       : { query: "sample request" };
   return [
-    { id: "TC-01", kind: "positive", title: Invoke ${name} with valid payload, method: "POST", path: ep, body: { capability: name, input: sample }, expected: "200 OK with valid JSON output." },
+    { id: "TC-01", kind: "positive", title: "Invoke " + name + " with valid payload", method: "POST", path: ep, body: { capability: name, input: sample }, expected: "200 OK with valid JSON output." },
     { id: "TC-02", kind: "positive", title: "Discover agent manifest", method: "GET", path: manifestPath, body: null, expected: "200 OK with valid Open Agentic Web JSON." },
-    { id: "TC-03", kind: "negative", title: Invoke ${name} with missing input, method: "POST", path: ep, body: { capability: name, input: {} }, expected: "400 Bad Request naming missing field." },
-    { id: "TC-04", kind: "negative", title: "Invoke unsupported capability", method: "POST", path: ep, body: { capability: ${name}_unknown, input: sample }, expected: "400 or 404 unsupported capability error." },
+    { id: "TC-03", kind: "negative", title: "Invoke " + name + " with missing input", method: "POST", path: ep, body: { capability: name, input: {} }, expected: "400 Bad Request naming missing field." },
+    { id: "TC-04", kind: "negative", title: "Invoke unsupported capability", method: "POST", path: ep, body: { capability: name + "_unknown", input: sample }, expected: "400 or 404 unsupported capability error." },
   ];
 }
 
@@ -277,8 +277,8 @@ export function buildCorrectedManifest(m: Manifest | null, manifestUrl: string, 
       : src["capabilities"];
   return {
     ...src,
-    name: isEmpty(src["name"]) ? ${host} agent : src["name"],
-    description: isEmpty(src["description"]) ? AI agent service hosted on ${host} supporting Open Agentic Web discovery. : src["description"],
+    name: isEmpty(src["name"]) ? host + " agent" : src["name"],
+    description: isEmpty(src["description"]) ? "AI agent service hosted on " + host + " supporting Open Agentic Web discovery." : src["description"],
     version: isEmpty(src["version"]) ? "1.0.0" : src["version"],
     capabilities: caps,
     endpoint: isEmpty(src["endpoint"]) ? "/api/agent" : src["endpoint"],
@@ -311,41 +311,41 @@ export async function runAudit(input: string, options: AuditOptions = {}): Promi
       title: "Endpoint Reachability",
       status: manifest ? "pass" : "fail",
       message: manifest
-        ? Manifest loaded from ${manifestPath} (${loaded.label})${via}.
+        ? "Manifest loaded from " + manifestPath + " (" + loaded.label + ")" + via + "."
         : loaded.status === null
-          ? Could not reach ${manifestUrl}: ${loaded.error}.
-          : Got ${loaded.label}, but response was not valid JSON${via}.,
+          ? "Could not reach " + manifestUrl + ": " + loaded.error + "."
+          : "Got " + loaded.label + ", but response was not valid JSON" + via + ".",
     },
   ];
 
   let clarityScore = 0;
-  const tips: string[] = [];
+  const tips = new Array<string>();
   if (manifest) {
     const missing = findMissingKeys(manifest);
     checks.push({
       id: "schema",
       title: "Schema Compliance",
       status: missing.length ? "fail" : "pass",
-      message: missing.length ? Missing: ${missing.join(", ")}. : All ${REQUIRED_KEYS.length} required keys present.,
+      message: missing.length ? "Missing: " + missing.join(", ") + "." : "All " + REQUIRED_KEYS.length + " required keys present.",
     });
-    if (missing.length) missing.forEach((k) => tips.push(Add non-empty "${k}" field to manifest.));
+    if (missing.length) missing.forEach((k) => tips.push('Add non-empty "' + k + '" field to manifest.'));
 
     clarityScore = scoreCapabilities(manifest["capabilities"]);
     checks.push({
       id: "clarity",
       title: "Capability Clarity",
       status: clarityScore >= CLARITY_PASS_SCORE ? "pass" : "fail",
-      message: Score ${clarityScore}/10 (requires ${CLARITY_PASS_SCORE}/10).,
+      message: "Score " + clarityScore + "/10 (requires " + CLARITY_PASS_SCORE + "/10).",
     });
     if (clarityScore < CLARITY_PASS_SCORE) {
-      tips.push(Improve capability descriptions (score ${clarityScore}/10) with clear action verbs and input/output details.);
+      tips.push("Improve capability descriptions (score " + clarityScore + "/10) with clear action verbs and input/output details.");
     }
 
     const hs = await checkHandshake(manifest, manifestUrl, appOrigin, f);
     checks.push(hs);
     if (hs.status === "fail") tips.push("Ensure endpoint accepts POST requests and returns HTTP < 500.");
   } else {
-    tips.push(Serve valid JSON at ${manifestUrl} or /agent-manifest.json with HTTP 200.);
+    tips.push("Serve valid JSON at " + manifestUrl + " or /agent-manifest.json with HTTP 200.");
     checks.push(
       { id: "schema", title: "Schema Compliance", status: "fail", message: "Skipped: manifest not loaded." },
       { id: "clarity", title: "Capability Clarity", status: "fail", message: "Skipped: manifest not loaded." },
@@ -365,8 +365,8 @@ export async function runAudit(input: string, options: AuditOptions = {}): Promi
     checks,
     manifest,
     rawText: loaded.text,
-    clarityScore,
-    recommendations: tips,
+clarityScore,
+recommendations: tips,
 correctedManifest: overall === "pass" ? null : buildCorrectedManifest(manifest, manifestUrl, clarityScore),
 testSuite: generateTestSuite(manifest, manifestPath),
 };
