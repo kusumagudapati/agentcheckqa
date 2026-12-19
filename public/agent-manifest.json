@@ -1,11 +1,17 @@
 {
   "name": "AgentCheck QA",
-  "description": "Automated protocol and manifest auditor for agentic websites. It inspects a site's agent manifest and reports whether other AI agents can discover and call it.",
-  "version": "1.0",
+  "description": "Automated protocol and manifest auditor for agentic websites. Inspects agent manifests, validates schema compliance, evaluates capability clarity, and generates QA test suites.",
+  "version": "1.0.0",
+  "networks": [
+    {
+      "name": "open-agentic-web",
+      "url": "https://agentcheckqa.vercel.app/"
+    }
+  ],
   "capabilities": [
     {
       "name": "audit_agentic_manifest",
-      "description": "Accepts a website URL or a direct agent.json URL, fetches the manifest, and returns a JSON report with four checks: endpoint reachability, schema compliance, a capability clarity score out of 10, and the agent handshake status, plus suggested fixes.",
+      "description": "Accepts a target website URL or direct JSON manifest URL, fetches the manifest, and returns a structured QA audit report with pass/fail checks, auto-fix JSON, and API test cases.",
       "input": { "url": "string" },
       "output": { "overall": "pass | fail", "checks": "array", "recommendations": "array" }
     }
