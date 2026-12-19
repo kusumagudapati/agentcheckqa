@@ -1,7 +1,7 @@
 export const REQUIRED_KEYS = ["name", "description", "version", "capabilities", "endpoint"] as const;
 export const TIMEOUT_MS = 5000;
 export const CLARITY_PASS_SCORE = 7;
-const PROXY = "https://allorigins.win";
+const PROXY = "/api/fetch?url=";
 const PATHS = [
   "/.well-known/agent.json",
   "/.well-known/agent-manifest.json",
@@ -188,7 +188,7 @@ async function loadOne(manifestUrl: string, appOrigin: string, f: typeof fetch):
     err = e;
   }
   if (new URL(manifestUrl).origin !== appOrigin) {
-    const proxyBase = PROXY.includes("raw?url=") ? PROXY : "https://allorigins.win";
+    const proxyBase = PROXY;
     try {
       return await read(await fetchTimeout(f, proxyBase + encodeURIComponent(manifestUrl)), true);
     } catch (e) {
