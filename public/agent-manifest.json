@@ -6,8 +6,8 @@
     "base_url": "https://mozilla.org"
   },
 "peer_policy": {
-    "mode": "closed",
-    "allow_all": false
+    "mode": "open",
+    "allow_all": true
   },
   "networks": [
     {
