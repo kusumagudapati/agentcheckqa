@@ -1,24 +1,12 @@
-# AgentCheckQA
+# AgentCheck QA — Open Agentic Web Spec & API Health Auditor
 
-Implement exactly the screenshot and nothing else
+An automated quality-assurance gatekeeper and manifest validator built for the *Open Agentic Web* protocol.
 
-This project was built with [Lovable](https://lovable.dev).
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/f6e2f40d-4757-4b6c-b65f-f7164332c09c).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
-```
+## Key Features
+- *Endpoint Reachability:* Validates HTTP 200 status, latency, and JSON parsing for /.well-known/agent.json.
+- *Schema Compliance:* Asserts mandatory protocol keys (name, description, version, capabilities, endpoint).
+- *Capability Clarity Scoring:* Evaluates agent capability descriptions for AI-to-AI discoverability.
+- *Agent Handshake Verification:* Tests endpoint availability and response formatting.
+- *AI QA Recommendations & Auto-Fix:* Generates actionable fixes and valid JSON snippets for broken manifests.
+- *Auto-Generated QA Test Suite:* Creates Positive and Negative API test cases from target capabilities.
+- *Self-Compliant Agentic Site:* Exposes its own /.well-known/agent.json and /runtime.js browser runtime.
