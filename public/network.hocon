@@ -1,3 +1,24 @@
-name = "open-agentic-web"
-front_man = "https://agentcheckqa.vercel.app"
-description = "Open Agentic Web network definition for AgentCheck QA."
+{
+  metadata {
+    description = "Open Agentic Web network for AgentCheck QA automated manifest auditing."
+  }
+  tools = [
+    {
+      name = "agentcheck_auditor"
+      function {
+        description = "Audits Open Agentic Web manifests, validates schemas, and generates QA test suites."
+        parameters {
+          type = "object"
+          properties {
+            url {
+              type = "string"
+              description = "Target agentic website URL to audit."
+            }
+          }
+          required = ["url"]
+        }
+      }
+      instructions = "Inspect the target agentic manifest and return pass/fail QA diagnostics."
+    }
+  ]
+}
