@@ -199,14 +199,7 @@ function Index() {
             >
               Test Valid Sample
             </button>
-            <button
-              type="button"
-              disabled={loading}
-              onClick={() => void audit("https://github.io")}
-              className="rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary transition-colors hover:bg-primary/20 disabled:opacity-50"
-            >
-              Test Live Cognizant MVP
-            </button>
+            
             <button
               type="button"
               disabled={loading}
