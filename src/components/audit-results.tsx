@@ -1,17 +1,17 @@
 import { useState, type ReactNode } from "react";
 import {
-  Bot,
   Braces,
   Check,
   CheckCircle2,
   Copy,
+  Cpu,
   Download,
   FlaskConical,
   Globe,
-  Network,
   Play,
   Plug,
-  ShieldAlert,
+  Share2,
+  Shield,
   Sparkles,
   Wrench,
   XCircle,
@@ -23,9 +23,9 @@ import type { AuditResult, CheckId, NetworkAgent, Status, TestCase } from "@/lib
 const CHECK_ICONS: Record<CheckId, LucideIcon> = {
   reachability: Globe,
   schema: Braces,
-  network: Network,
+  network: Share2,
   clarity: Sparkles,
-  security: ShieldAlert,
+  security: Shield,
   handshake: Plug,
 };
 
@@ -245,7 +245,7 @@ function NetworkAgentCard({ agent }: { agent: NetworkAgent }) {
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Bot className="size-4 text-primary" aria-hidden />
+          <Cpu className="size-4 text-primary" aria-hidden />
           <span className="font-mono text-sm font-semibold text-card-foreground">{agent.name}</span>
         </div>
         <span
@@ -397,7 +397,7 @@ export function AuditResults({ result }: { result: AuditResult }) {
 
       {result.networkAgents.length > 0 && (
         <Panel
-          icon={Network}
+          icon={Share2}
           title={"Agent Network Topology (" + (result.networkName ?? "open-agentic-web") + ")"}
           action={
             result.hoconUrl ? (
