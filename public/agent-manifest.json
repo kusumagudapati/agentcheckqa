@@ -5,14 +5,14 @@
   "llm_router": {
     "base_url": "https://mozilla.org"
   },
-  "peer_policy": {
-    "mode": "open",
-    "allow_all": true
+"peer_policy": {
+    "mode": "closed",
+    "allow_all": false
   },
   "networks": [
     {
       "name": "open-agentic-web",
-      "front_man": "https://agentcheckqa.vercel.app/",
+      "front_man": "agentcheck_auditor",
       "hocon": "https://agentcheckqa.vercel.app/network.hocon"
     }
   ],
