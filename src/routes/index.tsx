@@ -54,7 +54,7 @@ function Index() {
       const saved = window.localStorage.getItem(HISTORY_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) setHistory(parsed.slice(0, 5));
+        if (Array.isArray(parsed)) setHistory(parsed.slice(0, 3));
       }
     } catch {
       // ignore storage errors
