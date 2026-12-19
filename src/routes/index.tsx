@@ -180,7 +180,7 @@ function Index() {
               spellCheck={false}
               value={url}
               onChange={(event) => setUrl(event.target.value)}
-              placeholder="Enter an agentic website URL (e.g., https://example.com)"
+              placeholder="Enter any live agentic website URL (e.g., https://your-agent-site.com)"
               className="h-12 flex-1 bg-card px-4 font-mono text-sm md:text-sm"
             />
             <Button type="submit" disabled={loading} className="h-12 shrink-0 px-6 text-sm font-semibold shadow-glow">
