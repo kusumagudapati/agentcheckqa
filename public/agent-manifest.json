@@ -2,11 +2,18 @@
   "name": "AgentCheck QA",
   "description": "Automated protocol and manifest auditor for agentic websites. Inspects agent manifests, validates schema compliance, evaluates capability clarity, and generates QA test suites.",
   "version": "1.0.0",
-"networks": [
+  "llm_router": {
+    "base_url": "https://mozilla.org"
+  },
+  "peer_policy": {
+    "mode": "open",
+    "allow_all": true
+  },
+  "networks": [
     {
       "name": "open-agentic-web",
       "front_man": "https://agentcheckqa.vercel.app/",
-      "hocon": "https://agentcheckqa.vercel.app/"
+      "hocon": "https://agentcheckqa.vercel.app/network.hocon"
     }
   ],
   "capabilities": [
