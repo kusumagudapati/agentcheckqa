@@ -1,24 +1,25 @@
 {
-  metadata {
-    description = "Open Agentic Web network for AgentCheck QA automated manifest auditing."
-  }
-  tools = [
+  "metadata": {
+    "description": "Open Agentic Web network for AgentCheck QA automated manifest auditing."
+  },
+  "tools": [
     {
-      name = "agentcheck_auditor"
-      function {
-        description = "Audits Open Agentic Web manifests, validates schemas, and generates QA test suites."
-        parameters {
-          type = "object"
-          properties {
-            url {
-              type = "string"
-              description = "Target agentic website URL to audit."
+      "name": "agentcheck_auditor",
+      "tools": [],
+      "function": {
+        "description": "Audits Open Agentic Web manifests, validates schemas, and generates QA test suites.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "Target agentic website URL to audit."
             }
-          }
-          required = ["url"]
+          },
+          "required": ["url"]
         }
-      }
-      instructions = "Inspect the target agentic manifest and return pass/fail QA diagnostics."
+      },
+      "instructions": "Inspect the target agentic manifest and return pass/fail QA diagnostics."
     }
   ]
 }
