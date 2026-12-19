@@ -1,0 +1,5 @@
+{
+  "name": "Broken Sample Agent",
+  "description": "An intentionally incomplete manifest used to demonstrate failure detection.",
+  "capabilities": ["does stuff"]
+}

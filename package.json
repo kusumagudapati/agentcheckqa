@@ -11,7 +11,8 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "build:runtime": "bun build src/lib/runtime-entry.ts --outfile public/runtime.js --format=iife --target=browser --minify"
   },
   "overrides": {
     "rolldown": "1.2.1",

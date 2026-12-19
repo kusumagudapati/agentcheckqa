@@ -1,0 +1,15 @@
+{
+  "name": "AgentCheck QA",
+  "description": "Automated protocol and manifest auditor for agentic websites. It inspects a site's agent manifest and reports whether other AI agents can discover and call it.",
+  "version": "1.0",
+  "capabilities": [
+    {
+      "name": "audit_agentic_manifest",
+      "description": "Accepts a website URL or a direct agent.json URL, fetches the manifest, and returns a JSON report with four checks: endpoint reachability, schema compliance, a capability clarity score out of 10, and the agent handshake status, plus suggested fixes.",
+      "input": { "url": "string" },
+      "output": { "overall": "pass | fail", "checks": "array", "recommendations": "array" }
+    }
+  ],
+  "endpoint": "/api/agent",
+  "runtime": "/runtime.js"
+}

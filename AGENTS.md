@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- The audit logic lives only in `src/lib/auditor.ts` and runs in the browser; `public/runtime.js` is its bundled copy, so run `bun run build:runtime` after changing it. Why: one source of truth for the app and for outside agents.
