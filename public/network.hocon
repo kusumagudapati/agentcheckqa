@@ -1,0 +1,3 @@
+name = "open-agentic-web"
+front_man = "https://agentcheckqa.vercel.app"
+description = "Open Agentic Web network definition for AgentCheck QA."
